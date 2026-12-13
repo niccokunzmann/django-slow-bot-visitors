@@ -71,6 +71,10 @@
     var expected = Math.pow(2, difficulty);
     var nonce = 0;
 
+    document.getElementById("without-javascript").hidden = true;
+    status.hidden = false;
+    progress.hidden = false;
+
     function problem(text) {
       status.textContent = text;
       status.className = "problem";

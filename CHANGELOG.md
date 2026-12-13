@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-13)
+
+- The page of the challenge says that it needs JavaScript until its script starts, instead of in
+  `<noscript>`, which browsers with scripts turned off by some settings do not show.
+
 ## 0.2.1 (2026-12-13)
 
 - `python -m slow_bot_visitors.testsuite` runs inside the virtual environment of a site too:

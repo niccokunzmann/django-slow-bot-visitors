@@ -19,6 +19,7 @@ main {
 }
 h1 { font-size: 1.4rem; margin-top: 0; }
 progress { width: 100%; }
+[hidden] { display: none; }
 .problem { color: #b42318; }
 @media (prefers-color-scheme: dark) {
   body { color: #e6edf3; background: #0d1117; }

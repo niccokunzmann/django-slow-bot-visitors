@@ -141,7 +141,7 @@ def test_the_challenge_is_the_page_of_this_package_in_the_language_of_the_visito
     assert page.status_code == 200
     assert '<html lang="de">' in content
     assert "Einen Moment, bitte" in content
-    assert "Das Rätsel braucht JavaScript" in content  # <noscript>
+    assert "Das Rätsel braucht JavaScript" in content  # until the script starts
     assert "/accounts/login/?next=%2Fprojects%2F" in content
 
 

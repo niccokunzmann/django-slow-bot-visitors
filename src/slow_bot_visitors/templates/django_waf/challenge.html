@@ -2,6 +2,7 @@
 {% comment %}
 The challenge of django-waf, in place of its own page: translated, its script a static file (no
 inline JavaScript), and a way on without JavaScript: people who are signed in are never asked.
+Without JavaScript, the page says so; the script hides that and shows the progress.
 The context is that of django-waf: token, difficulty, next_url and post_url.
 {% endcomment %}
 <html lang="{{ language }}">
@@ -32,16 +33,15 @@ The context is that of django-waf: token, difficulty, next_url and post_url.
         is kept for it.
       {% endblocktranslate %}
     </p>
-    <p id="status" aria-live="polite">{% translate "Your browser solves a small puzzle…" %}</p>
-    <progress id="progress" max="100" value="0" aria-hidden="true"></progress>
-    <noscript>
-      <p class="problem">
-        {% blocktranslate trimmed %}
-          The puzzle needs JavaScript. Turn it on, or sign in: people who are signed in are never
-          asked.
-        {% endblocktranslate %}
-      </p>
-    </noscript>
+    <p id="status" aria-live="polite" hidden>{% translate "Your browser solves a small puzzle…" %}</p>
+    <progress id="progress" max="100" value="0" aria-hidden="true" hidden></progress>
+    {# shown until the script starts the puzzle: a browser without JavaScript keeps it #}
+    <p id="without-javascript" class="problem">
+      {% blocktranslate trimmed %}
+        The puzzle needs JavaScript. Turn it on, or sign in: people who are signed in are never
+        asked.
+      {% endblocktranslate %}
+    </p>
     <p><a href="{% sign_in_url next_url %}">{% translate "Sign in" %}</a></p>
   </main>
 </body>
