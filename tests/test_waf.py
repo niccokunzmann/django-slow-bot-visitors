@@ -1,5 +1,10 @@
 """django-waf with the middleware, handlers, schedule and checks of this package."""
 
+import hashlib
+import itertools
+import json
+import re
+
 import pytest
 from django.core.management import call_command
 from django_waf.enums import RuleAction, RuleType
@@ -7,6 +12,7 @@ from django_waf.testing.factories import BlockRuleFactory
 
 from slow_bot_visitors.config import Config
 from slow_bot_visitors.schedule import TASKS, Schedule
+from slow_bot_visitors.task_functions import waf_tasks
 
 from .conftest import visit
 
@@ -59,10 +65,9 @@ def test_the_paths_for_programs_can_be_configured(settings):
 
 
 def test_every_task_is_one_of_django_waf():
-    import django_waf.tasks
-
+    tasks = waf_tasks()
     for name, _ in TASKS:
-        assert callable(getattr(django_waf.tasks, name))
+        assert callable(getattr(tasks, name))
 
 
 def test_the_schedule_runs_every_task_once_until_it_is_due_again():
@@ -73,12 +78,10 @@ def test_the_schedule_runs_every_task_once_until_it_is_due_again():
 
 
 def test_a_failing_task_runs_again_and_the_others_run(monkeypatch):
-    import django_waf.tasks
-
     def fail():
         raise RuntimeError("Redis is gone")
 
-    monkeypatch.setattr(django_waf.tasks, "detect_anomalies", fail)
+    monkeypatch.setattr(waf_tasks(), "detect_anomalies", fail)
     ran = Schedule().run_due(now=1_000_000)
     assert "detect_anomalies" not in ran
     assert "expire_rules" in ran
@@ -109,6 +112,7 @@ django.setup()
 from django.core.management import call_command
 call_command("migrate", verbosity=0)
 from slow_bot_visitors.schedule import TASKS, Schedule
+from slow_bot_visitors.task_functions import waf_tasks
 assert Schedule().run_due(now=1_000_000) == [name for name, _ in TASKS], "not every task ran"
 assert not hasattr(sys.modules["celery"], "Celery"), "the real Celery"
 print("ok")
@@ -123,3 +127,73 @@ print("ok")
         [sys.executable, "-c", script], capture_output=True, text=True, env=environment, check=False
     )
     assert result.stdout.strip().endswith("ok"), result.stderr[-3000:]
+
+
+def challenge_page(client, language="en"):
+    rule(RuleAction.CHALLENGE)
+    location = visit(client, "/projects/", address=ADDRESS)["Location"]
+    return location, visit(client, location, address=ADDRESS, HTTP_ACCEPT_LANGUAGE=language)
+
+
+def test_the_challenge_is_the_page_of_this_package_in_the_language_of_the_visitor(client):
+    _, page = challenge_page(client, "de")
+    content = page.content.decode()
+    assert page.status_code == 200
+    assert '<html lang="de">' in content
+    assert "Einen Moment, bitte" in content
+    assert "Das Rätsel braucht JavaScript" in content  # <noscript>
+    assert "/accounts/login/?next=%2Fprojects%2F" in content
+
+
+def test_the_challenge_has_no_inline_javascript(client):
+    _, page = challenge_page(client)
+    content = page.content.decode()
+    scripts = re.findall(r"<script[^>]*>(.*?)</script>", content, flags=re.S)
+    assert scripts == [""]
+    assert 'src="/static/slow_bot_visitors/challenge.js"' in content
+
+
+def test_the_answer_of_the_script_lets_the_visitor_through(client):
+    """What static/slow_bot_visitors/challenge.js sends, as django-waf expects it."""
+    _, page = challenge_page(client)
+    content = page.content.decode()
+    data = dict(re.findall(r'data-(token|difficulty|next|post)="([^"]*)"', content))
+    difficulty = int(data["difficulty"])
+    nonce = next(
+        n
+        for n in itertools.count()
+        if int.from_bytes(hashlib.sha256(f"{data['token']}{n}".encode()).digest())
+        >> (256 - difficulty)
+        == 0
+    )
+    response = client.post(
+        data["post"],
+        json.dumps({"token": data["token"], "nonce": str(nonce), "next": data["next"]}),
+        content_type="application/json",
+        HTTP_X_FORWARDED_FOR=ADDRESS,
+        REMOTE_ADDR="127.0.0.1",
+        HTTP_USER_AGENT="Mozilla/5.0",
+    )
+    assert response.status_code in (200, 302)
+    assert "waf_pass" in response.cookies
+    assert visit(client, data["next"], address=ADDRESS).status_code == 200
+
+
+def test_the_script_sends_what_the_test_sends():
+    from pathlib import Path
+
+    import slow_bot_visitors
+
+    script = Path(slow_bot_visitors.__file__).parent / "static/slow_bot_visitors/challenge.js"
+    script = script.read_text()
+    assert "JSON.stringify({ token: token, nonce: solution, next: page.dataset.next })" in script
+    assert "sha256(token + nonce.toString())" in script
+
+
+def test_the_checks_find_this_app_after_django_waf(settings):
+    from django.core.checks import run_checks
+
+    settings.INSTALLED_APPS = [
+        app for app in settings.INSTALLED_APPS if app != "slow_bot_visitors"
+    ] + ["slow_bot_visitors"]
+    assert "slow_bot_visitors.E005" in [e.id for e in run_checks()]

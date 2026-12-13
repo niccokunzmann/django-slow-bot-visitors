@@ -12,8 +12,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.admin",
     "django.contrib.messages",
+    "slow_bot_visitors",  # before django_waf: its page of the challenge
     "django_waf",
-    "slow_bot_visitors",
 ]
 MIDDLEWARE = [
     "slow_bot_visitors.waf_middleware.WafMiddleware",
@@ -70,3 +70,5 @@ SLOW_BOT_VISITORS = {
     ],
     "ROBOTS": "tests.urls.robots_text",
 }
+
+STATIC_URL = "/static/"

@@ -32,3 +32,37 @@ msgstr "Acceso denegado"
 
 msgid "The protection of this site against bots refuses requests like this one."
 msgstr "La protección de este sitio contra bots rechaza solicitudes como esta."
+
+msgid "A moment, please"
+msgstr "Un momento, por favor"
+
+msgid "Done. The page loads."
+msgstr "Listo. La página se está cargando."
+
+msgid "Your browser solves a small puzzle…"
+msgstr "Tu navegador resuelve un pequeño acertijo…"
+
+msgid "That did not work. Please load the page again."
+msgstr "No ha funcionado. Vuelve a cargar la página, por favor."
+
+msgid "The connection failed. Please load the page again."
+msgstr "La conexión ha fallado. Vuelve a cargar la página, por favor."
+
+msgid "This browser cannot solve the puzzle. Please use another browser or sign in."
+msgstr "Este navegador no puede resolver el acertijo. Usa otro navegador o inicia sesión, por favor."
+
+msgid ""
+"Programs read this site faster than people can, which slows it down for "
+"everybody. So your browser solves a small puzzle first, which takes a few "
+"seconds. Nothing about you is kept for it."
+msgstr ""
+"Los programas leen este sitio más rápido que las personas y lo hacen lento "
+"para todos. Por eso tu navegador resuelve primero un pequeño acertijo, que "
+"tarda unos segundos. No se guarda nada sobre ti para ello."
+
+msgid ""
+"The puzzle needs JavaScript. Turn it on, or sign in: people who are signed in "
+"are never asked."
+msgstr ""
+"El acertijo necesita JavaScript. Actívalo o inicia sesión: a quien ha "
+"iniciado sesión nunca se le pregunta."

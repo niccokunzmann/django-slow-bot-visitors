@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-13)
+
+- The page of the challenge of django-waf is replaced: translated (de, es), its script a static
+  file instead of inline JavaScript, and a link to sign in for browsers without JavaScript. The
+  check `slow_bot_visitors.E005` asks for `slow_bot_visitors` before `django_waf`.
+- The tests of django-waf run with this app and its page too.
+- The translations of templates are tested with texts of many lines.
+
 ## 0.1.2 (2026-12-13)
 
 - The tests of django-waf run without Celery too, with its stand-in, as sites run: Celery is no

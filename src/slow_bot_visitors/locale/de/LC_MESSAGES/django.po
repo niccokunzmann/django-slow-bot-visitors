@@ -32,3 +32,37 @@ msgstr "Zugriff verweigert"
 
 msgid "The protection of this site against bots refuses requests like this one."
 msgstr "Der Schutz dieser Website vor Bots weist Anfragen wie diese ab."
+
+msgid "A moment, please"
+msgstr "Einen Moment, bitte"
+
+msgid "Done. The page loads."
+msgstr "Fertig. Die Seite lädt."
+
+msgid "Your browser solves a small puzzle…"
+msgstr "Dein Browser löst ein kleines Rätsel …"
+
+msgid "That did not work. Please load the page again."
+msgstr "Das hat nicht geklappt. Bitte lade die Seite neu."
+
+msgid "The connection failed. Please load the page again."
+msgstr "Die Verbindung ist fehlgeschlagen. Bitte lade die Seite neu."
+
+msgid "This browser cannot solve the puzzle. Please use another browser or sign in."
+msgstr "Dieser Browser kann das Rätsel nicht lösen. Bitte nutze einen anderen Browser oder melde dich an."
+
+msgid ""
+"Programs read this site faster than people can, which slows it down for "
+"everybody. So your browser solves a small puzzle first, which takes a few "
+"seconds. Nothing about you is kept for it."
+msgstr ""
+"Programme lesen diese Website schneller, als Menschen es können, und machen "
+"sie so für alle langsam. Deshalb löst dein Browser zuerst ein kleines Rätsel, "
+"das ein paar Sekunden dauert. Dafür wird nichts über dich gespeichert."
+
+msgid ""
+"The puzzle needs JavaScript. Turn it on, or sign in: people who are signed in "
+"are never asked."
+msgstr ""
+"Das Rätsel braucht JavaScript. Schalte es ein oder melde dich an: Wer "
+"angemeldet ist, wird nie gefragt."

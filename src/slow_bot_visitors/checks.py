@@ -69,6 +69,32 @@ def check_middleware(**kwargs: object) -> list[Error]:
     return errors
 
 
+@register()
+def check_apps(**kwargs: object) -> list[Error]:
+    """This app comes before django_waf, so that its page of the challenge replaces django-waf's.
+
+    Args:
+        **kwargs: Of Django.
+
+    Returns:
+        The errors.
+    """
+    apps = [app.split(".apps.")[0] for app in getattr(settings, "INSTALLED_APPS", [])]
+    if (
+        "django_waf" in apps
+        and "slow_bot_visitors" in apps
+        and apps.index("slow_bot_visitors") > apps.index("django_waf")
+    ):
+        return [
+            Error(
+                "slow_bot_visitors comes before django_waf in INSTALLED_APPS: its page of the "
+                "challenge is translated and works without inline JavaScript",
+                id="slow_bot_visitors.E005",
+            )
+        ]
+    return []
+
+
 def found(source: str) -> bool:
     """Whether a file or a dotted path of a function exists.
 

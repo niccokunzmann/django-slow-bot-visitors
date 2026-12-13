@@ -8,7 +8,7 @@ Three suites run, each in its own process, as each has its own settings of Djang
 
 1. the tests of this package;
 2. the tests of django-waf, as django-waf runs them;
-3. the tests of django-waf with the middleware of this package in place of that of django-waf.
+3. the tests of django-waf with this package as a site uses it (its middleware and its app).
 
 The suites run at the same time, those of django-waf in processes of pytest-xdist; each shows its
 output when it ends. ``SLOW_BOT_VISITORS_TEST_WORKERS`` sets the processes of each suite of
@@ -151,7 +151,7 @@ SUITES = (
     Suite("django-slow-bot-visitors", OWN, "tests.settings", doctests=HERE),
     Suite("django-waf", WAF, "tests.settings", parallel=True),
     Suite(
-        "django-waf with the middleware of django-slow-bot-visitors",
+        "django-waf with django-slow-bot-visitors, as a site uses it",
         WAF,
         "slow_bot_visitors_settings",
         parallel=True,

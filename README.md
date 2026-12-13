@@ -24,6 +24,10 @@ What protects a site:
   program that goes on stays refused.
 - **`ActionLimit`**: how often an address may do an action inside a view, such as adding a
   repository; raises `LimitReached`.
+- **The page of the challenge** replaces django-waf's: translated (English, German, Spanish),
+  its script a static file (no inline JavaScript, for a strict Content-Security-Policy), and a
+  link to sign in for browsers without JavaScript. `slow_bot_visitors` comes before
+  `django_waf` in `INSTALLED_APPS` for it (`manage.py check` says so).
 - **`Schedule`** (`manage.py slow_bot_visitors_tasks`): the regular tasks of django-waf
   (detection, expiry, pruning of the logs), without Celery.
 
@@ -33,14 +37,14 @@ never counted. Counts live in Redis, in windows of the rate; addresses are kept 
 ## Install
 
 ```sh
-uv add "django-slow-bot-visitors @ https://github.com/niccokunzmann/django-slow-bot-visitors/releases/download/v0.1.0/django_slow_bot_visitors-0.1.0-py3-none-any.whl"
+uv add "django-slow-bot-visitors @ https://github.com/niccokunzmann/django-slow-bot-visitors/releases/download/v0.2.0/django_slow_bot_visitors-0.2.0-py3-none-any.whl"
 ```
 
 Each tag `v1.2.3` has a release on GitHub with the wheel, which sites pin by its address (uv keeps
 its hash). Not from git: this repository uses SHA-256, which uv cannot fetch.
 
 ```python
-INSTALLED_APPS = [..., "django_waf", "slow_bot_visitors"]
+INSTALLED_APPS = [..., "slow_bot_visitors", "django_waf"]  # this one first: its challenge page
 MIDDLEWARE = [
     "slow_bot_visitors.waf_middleware.WafMiddleware",  # in place of django-waf's
     ...,
@@ -108,7 +112,8 @@ default):
 
 1. the tests of this package (with django-waf, Redis faked by fakeredis);
 2. the tests of django-waf of the pinned version (`waf/tests`, copied unchanged, MIT);
-3. the tests of django-waf with the middleware of this package in place of django-waf's.
+3. the tests of django-waf with this package as a site uses it: its middleware in place of
+   django-waf's, its app (and its page of the challenge) before `django_waf`.
 
 The tests ship in the wheel, so that a site runs them from its own tests, offline, with its own
 versions of the packages. After the pin of django-waf changes, `make waf-tests` copies its tests

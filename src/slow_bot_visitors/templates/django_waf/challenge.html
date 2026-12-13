@@ -1,0 +1,48 @@
+{% load i18n static slow_bot_visitors %}{% get_current_language as language %}<!DOCTYPE html>
+{% comment %}
+The challenge of django-waf, in place of its own page: translated, its script a static file (no
+inline JavaScript), and a way on without JavaScript: people who are signed in are never asked.
+The context is that of django-waf: token, difficulty, next_url and post_url.
+{% endcomment %}
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% translate "A moment, please" %}</title>
+  <link rel="stylesheet" href="{% static 'slow_bot_visitors/challenge.css' %}">
+  <script src="{% static 'slow_bot_visitors/challenge.js' %}" defer></script>
+</head>
+<body>
+  <main id="challenge"
+        data-token="{{ token }}"
+        data-difficulty="{{ difficulty }}"
+        data-next="{{ next_url }}"
+        data-post="{{ post_url }}"
+        data-verified="{% translate 'Done. The page loads.' %}"
+        data-working="{% translate 'Your browser solves a small puzzle…' %}"
+        data-failed="{% translate 'That did not work. Please load the page again.' %}"
+        data-network="{% translate 'The connection failed. Please load the page again.' %}"
+        data-unsupported="{% translate 'This browser cannot solve the puzzle. Please use another browser or sign in.' %}">
+    <h1>{% translate "A moment, please" %}</h1>
+    <p>
+      {% blocktranslate trimmed %}
+        Programs read this site faster than people can, which slows it down for everybody. So
+        your browser solves a small puzzle first, which takes a few seconds. Nothing about you
+        is kept for it.
+      {% endblocktranslate %}
+    </p>
+    <p id="status" aria-live="polite">{% translate "Your browser solves a small puzzle…" %}</p>
+    <progress id="progress" max="100" value="0" aria-hidden="true"></progress>
+    <noscript>
+      <p class="problem">
+        {% blocktranslate trimmed %}
+          The puzzle needs JavaScript. Turn it on, or sign in: people who are signed in are never
+          asked.
+        {% endblocktranslate %}
+      </p>
+    </noscript>
+    <p><a href="{% sign_in_url next_url %}">{% translate "Sign in" %}</a></p>
+  </main>
+</body>
+</html>
