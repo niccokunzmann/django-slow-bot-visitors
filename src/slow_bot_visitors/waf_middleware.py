@@ -18,8 +18,26 @@ class WafMiddleware(Base):
     django-waf challenges suspicious visitors with a puzzle in JavaScript, which programs that
     read JSON cannot solve. On those paths, a challenge lets the request through to the rules of
     :class:`~slow_bot_visitors.visitor_guard.VisitorGuard`, which limit it; blocks and the limits
-    of django-waf stay. Use it in place of ``django_waf.middleware.WafMiddleware``.
+    of django-waf stay. People who are signed in pass django-waf (``SIGNED_IN_PASS``), as they
+    pass the guards: django-waf itself lets only its staff pass. For that, it comes after the
+    ``AuthenticationMiddleware`` (check E004). Use it in place of
+    ``django_waf.middleware.WafMiddleware``.
     """
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        """Let people who are signed in pass; django-waf looks at everybody else.
+
+        Args:
+            request: The request.
+
+        Returns:
+            The answer.
+        """
+        user = getattr(request, "user", None)
+        config = Config.current()
+        if config.enabled and config.signed_in_pass and user is not None and user.is_authenticated:
+            return self._get_response(request)
+        return super().__call__(request)
 
     def _handle_verdict(
         self,

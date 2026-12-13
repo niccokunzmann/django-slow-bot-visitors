@@ -15,6 +15,7 @@ GUARDS = (
     "slow_bot_visitors.crawler_guard.CrawlerGuard",
     "slow_bot_visitors.visitor_guard.VisitorGuard",
 )
+WAF = "slow_bot_visitors.waf_middleware.WafMiddleware"
 
 
 @register()
@@ -53,6 +54,9 @@ def check_setting(**kwargs: object) -> list[Error]:
 def check_middleware(**kwargs: object) -> list[Error]:
     """The guards come after the ``AuthenticationMiddleware``, which says who signed in.
 
+    So does the middleware of django-waf of this package, if people who are signed in pass it
+    (``SIGNED_IN_PASS``).
+
     Args:
         **kwargs: Of Django.
 
@@ -61,7 +65,12 @@ def check_middleware(**kwargs: object) -> list[Error]:
     """
     middleware = list(getattr(settings, "MIDDLEWARE", []))
     errors = []
-    for guard in GUARDS:
+    try:
+        signed_in_pass = Config.current().signed_in_pass
+    except (TypeError, ValueError):  # a wrong setting: check_setting says so
+        signed_in_pass = True
+    guards = GUARDS + ((WAF,) if signed_in_pass else ())
+    for guard in guards:
         if guard in middleware and (
             AUTH not in middleware or middleware.index(guard) < middleware.index(AUTH)
         ):

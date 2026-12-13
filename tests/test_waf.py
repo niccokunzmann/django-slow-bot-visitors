@@ -197,3 +197,29 @@ def test_the_checks_find_this_app_after_django_waf(settings):
         app for app in settings.INSTALLED_APPS if app != "slow_bot_visitors"
     ] + ["slow_bot_visitors"]
     assert "slow_bot_visitors.E005" in [e.id for e in run_checks()]
+
+
+def test_people_who_are_signed_in_pass_django_waf(client, django_user_model):
+    rule(RuleAction.CHALLENGE)
+    client.force_login(django_user_model.objects.create_user("ada"))
+    assert visit(client, "/projects/", address=ADDRESS).status_code == 200
+
+
+def test_people_who_are_signed_in_can_be_looked_at_by_django_waf(
+    client, django_user_model, settings
+):
+    settings.SLOW_BOT_VISITORS = {**settings.SLOW_BOT_VISITORS, "SIGNED_IN_PASS": False}
+    rule(RuleAction.CHALLENGE)
+    client.force_login(django_user_model.objects.create_user("ada"))
+    assert visit(client, "/projects/", address=ADDRESS).status_code == 302
+
+
+def test_the_checks_find_the_middleware_of_django_waf_before_the_sign_in(settings):
+    from django.core.checks import run_checks
+
+    settings.MIDDLEWARE = [
+        "slow_bot_visitors.waf_middleware.WafMiddleware",
+        "django.contrib.sessions.middleware.SessionMiddleware",
+        "django.contrib.auth.middleware.AuthenticationMiddleware",
+    ]
+    assert "slow_bot_visitors.E004" in [e.id for e in run_checks()]

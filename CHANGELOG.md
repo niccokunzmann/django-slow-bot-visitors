@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-12-13)
+
+- People who are signed in pass django-waf too, as they pass the guards (`SIGNED_IN_PASS`, on by
+  default): django-waf itself lets only its staff pass, so its burst limit and its challenge
+  reached people who are signed in. The middleware comes after the `AuthenticationMiddleware`
+  for it (check E004).
+
 ## 0.2.2 (2026-12-13)
 
 - The page of the challenge says that it needs JavaScript until its script starts, instead of in

@@ -16,10 +16,10 @@ INSTALLED_APPS = [
     "django_waf",
 ]
 MIDDLEWARE = [
-    "slow_bot_visitors.waf_middleware.WafMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "slow_bot_visitors.waf_middleware.WafMiddleware",  # after: who signed in passes
     "django.contrib.messages.middleware.MessageMiddleware",
     "slow_bot_visitors.crawler_guard.CrawlerGuard",
     "slow_bot_visitors.visitor_guard.VisitorGuard",

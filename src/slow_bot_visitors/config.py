@@ -28,6 +28,7 @@ KEYS = (
     "PRIVATE_NETWORKS",
     "EXEMPT_PATHS",
     "CHALLENGE_EXEMPT_PATHS",
+    "SIGNED_IN_PASS",
     "RULES",
     "CRAWLER_AGENTS",
     "LINK_PREVIEW_AGENTS",
@@ -52,6 +53,8 @@ class Config:
         challenge_exempt_paths: ``CHALLENGE_EXEMPT_PATHS``: patterns of paths for programs, such
             as JSON, that django-waf never challenges with JavaScript
             (:class:`~slow_bot_visitors.waf_middleware.WafMiddleware`): the rules limit them.
+        signed_in_pass: ``SIGNED_IN_PASS``: people who are signed in pass django-waf too, not
+            only its staff.
         rules: ``RULES``: the limits, each a dict of :meth:`Rule.of`.
         crawler_agents: ``CRAWLER_AGENTS``: the pattern of the agents of crawlers, besides
             those that django-waf classifies as crawlers, bots or libraries.
@@ -75,6 +78,7 @@ class Config:
     challenge_exempt_paths: tuple[re.Pattern, ...] = field(
         default_factory=lambda: tuple(re.compile(p) for p in CHALLENGE_EXEMPT_PATHS)
     )
+    signed_in_pass: bool = True
     rules: tuple[Rule, ...] = ()
     crawler_agents: re.Pattern = re.compile(CRAWLER_AGENTS, re.IGNORECASE)
     link_preview_agents: re.Pattern = re.compile(LINK_PREVIEW_AGENTS, re.IGNORECASE)
@@ -122,6 +126,8 @@ class Config:
             fields["private_networks"] = tuple(data["PRIVATE_NETWORKS"])
         if "EXEMPT_PATHS" in data:
             fields["exempt_paths"] = tuple(re.compile(p) for p in data["EXEMPT_PATHS"])
+        if "SIGNED_IN_PASS" in data:
+            fields["signed_in_pass"] = bool(data["SIGNED_IN_PASS"])
         if "CHALLENGE_EXEMPT_PATHS" in data:
             fields["challenge_exempt_paths"] = tuple(
                 re.compile(p) for p in data["CHALLENGE_EXEMPT_PATHS"]

@@ -37,7 +37,7 @@ never counted. Counts live in Redis, in windows of the rate; addresses are kept 
 ## Install
 
 ```sh
-uv add "django-slow-bot-visitors @ https://github.com/niccokunzmann/django-slow-bot-visitors/releases/download/v0.2.0/django_slow_bot_visitors-0.2.0-py3-none-any.whl"
+uv add "django-slow-bot-visitors @ https://github.com/niccokunzmann/django-slow-bot-visitors/releases/download/v0.3.0/django_slow_bot_visitors-0.3.0-py3-none-any.whl"
 ```
 
 Each tag `v1.2.3` has a release on GitHub with the wheel, which sites pin by its address (uv keeps
@@ -46,9 +46,9 @@ its hash). Not from git: this repository uses SHA-256, which uv cannot fetch.
 ```python
 INSTALLED_APPS = [..., "slow_bot_visitors", "django_waf"]  # this one first: its challenge page
 MIDDLEWARE = [
-    "slow_bot_visitors.waf_middleware.WafMiddleware",  # in place of django-waf's
     ...,
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "slow_bot_visitors.waf_middleware.WafMiddleware",  # in place of django-waf's, after auth
     "slow_bot_visitors.crawler_guard.CrawlerGuard",
     "slow_bot_visitors.visitor_guard.VisitorGuard",
     ...,
@@ -86,6 +86,7 @@ django-waf checks its own.
 | `PRIVATE_NETWORKS` | 10/8, 172.16/12, 192.168/16, 127/8, 169.254/16, ::1, fc00::/7, fe80::/10 | never limited per address |
 | `EXEMPT_PATHS` | static, favicon, robots.txt | patterns of paths no rule counts; add the sign in |
 | `CHALLENGE_EXEMPT_PATHS` | `\.json$`, `\.txt$`, `\.xml$`, `\.ics$`, `^/api/` | patterns of paths django-waf never challenges with JavaScript |
+| `SIGNED_IN_PASS` | `True` | people who are signed in pass django-waf too, not only its staff |
 | `RULES` | none | each: `name`, `rate` (`60/m`, `5/5s`, `1000/h`), `key` (`address` or `shared`), `paths` (patterns), `params` (query parameters, one of which counts), `methods` (GET, HEAD) |
 | `CRAWLER_AGENTS` | `bot\|crawl\|spider\|...` | pattern of more crawlers, case ignored |
 | `LINK_PREVIEW_AGENTS` | Slack, Discord, Mastodon, Bluesky, ... | crawlers that always pass |
