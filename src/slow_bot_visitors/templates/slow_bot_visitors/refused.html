@@ -1,0 +1,25 @@
+{% load i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:"en" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% if refusal.kind == "crawler" %}{% translate "Not for crawlers" %}{% elif refusal.kind == "blocked" %}{% translate "Access denied" %}{% else %}{% translate "Too many requests" %}{% endif %}</title>
+</head>
+<body>
+<main>
+{% if refusal.kind == "crawler" %}
+  <h1>{% translate "Not for crawlers" %}</h1>
+  <p>{% translate "The robots.txt of this site asks crawlers not to read this page." %}</p>
+{% elif refusal.kind == "blocked" %}
+  <h1>{% translate "Access denied" %}</h1>
+  <p>{% translate "The protection of this site against bots refuses requests like this one." %}</p>
+{% else %}
+  <h1>{% translate "Too many requests" %}</h1>
+  <p>{% blocktranslate count seconds=refusal.retry_after %}Please wait a second before you try again.{% plural %}Please wait {{ seconds }} seconds before you try again.{% endblocktranslate %}</p>
+  {% if refusal.address %}<p>{% blocktranslate with address=refusal.address %}Counted address: {{ address }}{% endblocktranslate %}</p>{% endif %}
+{% endif %}
+  <p>{% translate "People who sign in are not limited." %} <a href="{{ sign_in_url }}">{% translate "Sign in" %}</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+[project]
+name = "django-slow-bot-visitors"
+version = "0.1.0"
+description = "Less traffic of bots for Django sites: crawlers that ignore robots.txt and limits for visitors who are not signed in"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = ["Django>=5.2,<6", "django-waf==2.12.3", "celery>=5.3,<6"]
+
+[project.optional-dependencies]
+# what python -m slow_bot_visitors.testsuite needs: the tests of this package and of django-waf
+test = [
+    "djangorestframework>=3.14",
+    "factory-boy>=3.3",
+    "fakeredis>=2.20,<2.33",
+    "pytest>=8",
+    "pytest-django>=4.9",
+    "pytest-xdist>=3.6",
+]
+
+[dependency-groups]
+dev = ["django-slow-bot-visitors[test]", "babel>=2.19.0", "pre-commit>=4", "ruff==0.16.10"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/slow_bot_visitors"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"tests" = "slow_bot_visitors/testsuite_files/slow_bot_visitors/tests"
+"waf" = "slow_bot_visitors/testsuite_files/django_waf"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["src", "."]
+addopts = "--doctest-modules"
+testpaths = ["src", "tests"]
+norecursedirs = ["waf"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["waf/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "D", "ANN", "S", "SIM", "RUF"]
+ignore = ["D203", "D213", "ANN401"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN", "S101", "S106"]
+"scripts/*" = ["S603", "S607"]
+"src/slow_bot_visitors/testsuite.py" = ["S603"]

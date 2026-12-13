@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /s/
+Allow: /s/badges/
+Disallow: /*?step=
+
+User-agent: GoodBot
+Allow: /

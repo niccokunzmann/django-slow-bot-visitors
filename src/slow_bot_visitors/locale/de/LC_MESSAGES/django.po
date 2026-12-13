@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Not for crawlers"
+msgstr "Nicht für Crawler"
+
+msgid "The robots.txt of this site asks crawlers not to read this page."
+msgstr "Die robots.txt dieser Website bittet Crawler, diese Seite nicht zu lesen."
+
+msgid "Too many requests"
+msgstr "Zu viele Anfragen"
+
+msgid "Counted address: %(address)s"
+msgstr "Gezählte Adresse: %(address)s"
+
+msgid "People who sign in are not limited."
+msgstr "Wer sich anmeldet, wird nicht begrenzt."
+
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgid "Please wait a second before you try again."
+msgid_plural "Please wait %(seconds)s seconds before you try again."
+msgstr[0] "Bitte warte eine Sekunde, bevor du es noch einmal versuchst."
+msgstr[1] "Bitte warte %(seconds)s Sekunden, bevor du es noch einmal versuchst."
+
+msgid "Access denied"
+msgstr "Zugriff verweigert"
+
+msgid "The protection of this site against bots refuses requests like this one."
+msgstr "Der Schutz dieser Website vor Bots weist Anfragen wie diese ab."

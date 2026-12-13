@@ -1,0 +1,27 @@
+import pytest
+from django.core.cache import cache
+from django_redis import get_redis_connection
+
+from slow_bot_visitors import robots
+
+
+@pytest.fixture(autouse=True)
+def empty():
+    """Every test starts without counts and rules, and reads robots.txt again."""
+    import django_waf.services.rule_engine as rule_engine
+
+    get_redis_connection("default").flushall()
+    robots.LOADED.clear()
+    rule_engine._process_cache = None  # the rules of django-waf, kept in the process
+    rule_engine._process_cache_version = -1
+    yield
+    cache.clear()
+    rule_engine._process_cache = None
+    rule_engine._process_cache_version = -1
+
+
+def visit(client, path, address="203.0.113.9", agent="Mozilla/5.0", **extra):
+    """A request of a visitor, through the nginx of the container (DJANGO_WAF_TRUSTED_PROXIES)."""
+    return client.get(
+        path, HTTP_X_FORWARDED_FOR=address, REMOTE_ADDR="127.0.0.1", HTTP_USER_AGENT=agent, **extra
+    )

@@ -1,0 +1,22 @@
+# The checks of every commit: make dev installs them (pre-commit install)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: debug-statements
+      - id: end-of-file-fixer
+        exclude: ^waf/tests/
+      - id: trailing-whitespace
+        exclude: ^waf/tests/
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.10 # also update pyproject.toml
+    hooks:
+      - id: ruff-check
+        args: [--config, "pyproject.toml", --fix]
+      - id: ruff-format
+        args: [--config, "pyproject.toml"]
