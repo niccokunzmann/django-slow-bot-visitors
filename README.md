@@ -25,7 +25,7 @@ What protects a site:
 - **`ActionLimit`**: how often an address may do an action inside a view, such as adding a
   repository; raises `LimitReached`.
 - **`Schedule`** (`manage.py slow_bot_visitors_tasks`): the regular tasks of django-waf
-  (detection, expiry, pruning of the logs), without a worker or broker of Celery.
+  (detection, expiry, pruning of the logs), without Celery.
 
 Signed-in people, the paths of `EXEMPT_PATHS` and private addresses (for rules per address) are
 never counted. Counts live in Redis, in windows of the rate; addresses are kept as hashes.

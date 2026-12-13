@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import importlib
 import logging
 import time
 from dataclasses import dataclass
 
 from django.core.cache import caches
+
+from .task_functions import waf_tasks
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +31,10 @@ TASKS = (
 class Schedule:
     """Runs the tasks of django-waf that are due; the cache remembers when each ran.
 
-    The tasks are called as functions, in the process that calls :meth:`run_due`: Celery is
-    imported by django-waf, but needs no worker and no broker. A site calls :meth:`run_due`
-    often, such as every minute from its worker, or runs ``manage.py slow_bot_visitors_tasks``
-    from cron.
+    The tasks are called as functions, in the process that calls :meth:`run_due`: no worker and
+    no broker of Celery, and without Celery installed
+    (:mod:`~slow_bot_visitors.task_functions`). A site calls :meth:`run_due` often, such as
+    every minute from its worker, or runs ``manage.py slow_bot_visitors_tasks`` from cron.
 
     Attributes:
         tasks: The names of the tasks in ``django_waf.tasks`` and their intervals in seconds.
@@ -85,7 +86,7 @@ class Schedule:
         """
         now = time.time() if now is None else now
         cache = caches[self.cache]
-        tasks = importlib.import_module("django_waf.tasks")
+        tasks = waf_tasks()
         ran = []
         for name in self.due(now):
             try:

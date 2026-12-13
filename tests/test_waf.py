@@ -90,3 +90,36 @@ def test_the_command_runs_what_is_due(capsys):
     assert "detect_anomalies" in capsys.readouterr().out
     call_command("slow_bot_visitors_tasks")
     assert "nothing due" in capsys.readouterr().out
+
+
+def test_the_tasks_run_without_celery():
+    """A site without Celery: the tasks of django-waf are plain functions (no 8 MB per process)."""
+    import subprocess
+    import sys
+
+    script = """
+import sys
+class NoCelery:
+    def find_spec(self, name, path=None, target=None):
+        if name == "celery" or name.startswith("celery."):
+            raise ImportError("no celery")
+sys.meta_path.insert(0, NoCelery())
+import django
+django.setup()
+from django.core.management import call_command
+call_command("migrate", verbosity=0)
+from slow_bot_visitors.schedule import TASKS, Schedule
+assert Schedule().run_due(now=1_000_000) == [name for name, _ in TASKS], "not every task ran"
+assert not hasattr(sys.modules["celery"], "Celery"), "the real Celery"
+print("ok")
+"""
+    from django.conf import settings
+
+    environment = {
+        "DJANGO_SETTINGS_MODULE": settings.SETTINGS_MODULE,
+        "PYTHONPATH": ":".join(sys.path),
+    }
+    result = subprocess.run(  # noqa: S603, this Python
+        [sys.executable, "-c", script], capture_output=True, text=True, env=environment, check=False
+    )
+    assert result.stdout.strip().endswith("ok"), result.stderr[-3000:]
