@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-13)
+
+- `python -m slow_bot_visitors.testsuite` runs inside the virtual environment of a site too:
+  pytest-django no longer finds the `manage.py` of the site, whose package `tests` hid those of
+  the suites. CI runs the wheel in such a site.
+
 ## 0.2.0 (2026-12-13)
 
 - The page of the challenge of django-waf is replaced: translated (de, es), its script a static

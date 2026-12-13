@@ -60,8 +60,10 @@ jobs:
         with:
           enable-cache: false
       - run: uv build
-      - run: uv venv /tmp/wheel && VIRTUAL_ENV=/tmp/wheel uv pip install "$(ls dist/*.whl)[test]"
-      - run: cd /tmp && /tmp/wheel/bin/python -m slow_bot_visitors.testsuite
+      # as in a site: its virtual environment inside it, its manage.py and its own package tests
+      - run: mkdir -p /tmp/site/tests && touch /tmp/site/manage.py /tmp/site/tests/__init__.py
+      - run: uv venv /tmp/site/.venv && VIRTUAL_ENV=/tmp/site/.venv uv pip install "$(ls dist/*.whl)[test]"
+      - run: cd /tmp/site && .venv/bin/python -m slow_bot_visitors.testsuite
 
   # a tag v1.2.3: the release with the wheel and the source, which sites pin by their address
   # (uv cannot install from a repository of git with SHA-256)

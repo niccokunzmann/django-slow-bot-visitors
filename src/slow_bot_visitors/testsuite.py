@@ -185,7 +185,9 @@ def main(arguments: list[str]) -> int:
     check_version()
     with tempfile.TemporaryDirectory() as directory:
         ini = Path(directory) / "pytest.ini"
-        ini.write_text("[pytest]\n")
+        # no search for manage.py: inside the virtual environment of a site, it would find the
+        # site, whose own package tests would hide the tests of the suites
+        ini.write_text("[pytest]\ndjango_find_project = false\n")
         with ThreadPoolExecutor(len(SUITES)) as pool:
             runs = list(pool.map(lambda suite: suite.run(ini, arguments), SUITES))
     failed = []
