@@ -33,8 +33,11 @@ never counted. Counts live in Redis, in windows of the rate; addresses are kept 
 ## Install
 
 ```sh
-uv add "django-slow-bot-visitors @ git+https://github.com/niccokunzmann/django-slow-bot-visitors@v0.1.0"
+uv add "django-slow-bot-visitors @ https://github.com/niccokunzmann/django-slow-bot-visitors/releases/download/v0.1.0/django_slow_bot_visitors-0.1.0-py3-none-any.whl"
 ```
+
+Each tag `v1.2.3` has a release on GitHub with the wheel, which sites pin by its address (uv keeps
+its hash). Not from git: this repository uses SHA-256, which uv cannot fetch.
 
 ```python
 INSTALLED_APPS = [..., "django_waf", "slow_bot_visitors"]
