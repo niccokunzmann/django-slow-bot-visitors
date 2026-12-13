@@ -13,6 +13,8 @@ Three suites run, each in its own process, as each has its own settings of Djang
 The suites run at the same time, those of django-waf in processes of pytest-xdist; each shows its
 output when it ends. ``SLOW_BOT_VISITORS_TEST_WORKERS`` sets the processes of each suite of
 django-waf (``0``: none). The tests need the extra ``test``: ``django-slow-bot-visitors[test]``.
+Without Celery, as sites run, the tasks of django-waf are tested with its stand-in
+(:mod:`~slow_bot_visitors.celery_stand_in`).
 """
 
 from __future__ import annotations
@@ -80,6 +82,8 @@ class Suite:
             "no:cacheprovider",
             "-p",
             "pytest_django",
+            "-p",
+            "slow_bot_visitors.celery_stand_in",
             "-c",
             str(ini),
             "--rootdir",

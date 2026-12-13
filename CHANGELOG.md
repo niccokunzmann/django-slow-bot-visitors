@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-13)
+
+- The tests of django-waf run without Celery too, with its stand-in, as sites run: Celery is no
+  longer in the extra `test`, so a site that runs the tests keeps the memory it has live. The
+  tests of the schedule of Celery Beat are skipped then; CI runs everything with Celery as well.
+
 ## 0.1.1 (2026-12-13)
 
 - Celery is no longer a dependency: it costs about 8 MB in every process of a site, as

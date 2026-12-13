@@ -29,6 +29,22 @@ jobs:
       - run: make lint
       - run: make test
 
+  celery:
+    name: The tests with Celery, as django-waf runs them
+    runs-on: ubuntu-24.04
+    steps:
+      # actions/checkout cannot fetch from a repository of git with SHA-256
+      - name: Checkout
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: false
+      - run: uv run --with "celery>=5.3,<6" python -m slow_bot_visitors.testsuite
+
   wheel:
     name: The tests from the wheel
     runs-on: ubuntu-24.04
@@ -52,7 +68,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, wheel]
+    needs: [test, celery, wheel]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
