@@ -4,9 +4,9 @@ from django.apps import AppConfig
 
 
 class SlowBotVisitorsConfig(AppConfig):
-    """The app ``slow_bot_visitors``: its templates, translations and checks."""
+    """The app ``django_slow_bot_visitors``: its templates, translations and checks."""
 
-    name = "slow_bot_visitors"
+    name = "django_slow_bot_visitors"
     verbose_name = "Slow bot visitors"
 
     def ready(self) -> None:

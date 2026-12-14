@@ -1,7 +1,7 @@
 """Copy the tests of the installed django-waf, at the tag of its version, into ``waf/``.
 
 Run it with ``make waf-tests`` after the pin of django-waf changes: the tests of django-waf then
-run with the tests of this package (``python -m slow_bot_visitors.testsuite``), so that a new
+run with the tests of this package (``python -m django_slow_bot_visitors.testsuite``), so that a new
 version of django-waf is checked together with the code that builds on it.
 """
 

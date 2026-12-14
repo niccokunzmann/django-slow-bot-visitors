@@ -33,8 +33,8 @@ class Schedule:
 
     The tasks are called as functions, in the process that calls :meth:`run_due`: no worker and
     no broker of Celery, and without Celery installed
-    (:mod:`~slow_bot_visitors.task_functions`). A site calls :meth:`run_due` often, such as
-    every minute from its worker, or runs ``manage.py slow_bot_visitors_tasks`` from cron.
+    (:mod:`~django_slow_bot_visitors.task_functions`). A site calls :meth:`run_due` often, such as
+    every minute from its worker, or runs ``manage.py django_slow_bot_visitors_tasks`` from cron.
 
     Attributes:
         tasks: The names of the tasks in ``django_waf.tasks`` and their intervals in seconds.
@@ -92,7 +92,7 @@ class Schedule:
             try:
                 getattr(tasks, name)()
             except Exception:
-                logger.exception("slow_bot_visitors: the task %s of django-waf failed", name)
+                logger.exception("django_slow_bot_visitors: the task %s of django-waf failed", name)
                 continue
             cache.set(self.key(name), now, timeout=None)
             ran.append(name)

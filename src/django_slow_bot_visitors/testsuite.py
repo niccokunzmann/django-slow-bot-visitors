@@ -1,6 +1,6 @@
 """Run the tests of this package and of the django-waf it pins.
 
-Run: ``python -m slow_bot_visitors.testsuite``.
+Run: ``python -m django_slow_bot_visitors.testsuite``.
 
 A site that uses the package runs this from its own tests, so that its environment (the versions
 of Django, django-waf, Redis's client, ...) is checked by every test of the protection, offline.
@@ -14,7 +14,7 @@ The suites run at the same time, those of django-waf in processes of pytest-xdis
 output when it ends. ``SLOW_BOT_VISITORS_TEST_WORKERS`` sets the processes of each suite of
 django-waf (``0``: none). The tests need the extra ``test``: ``django-slow-bot-visitors[test]``.
 Without Celery, as sites run, the tasks of django-waf are tested with its stand-in
-(:mod:`~slow_bot_visitors.celery_stand_in`).
+(:mod:`~django_slow_bot_visitors.celery_stand_in`).
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 # in the wheel, the tests lie beside the package; in the repository, at its root
 SHIPPED = HERE / "testsuite_files"
 FILES = SHIPPED if SHIPPED.is_dir() else HERE.parent.parent
-OWN = FILES / "slow_bot_visitors" if SHIPPED.is_dir() else FILES
+OWN = FILES / "django_slow_bot_visitors" if SHIPPED.is_dir() else FILES
 WAF = FILES / ("django_waf" if SHIPPED.is_dir() else "waf")
 
 
@@ -83,7 +83,7 @@ class Suite:
             "-p",
             "pytest_django",
             "-p",
-            "slow_bot_visitors.celery_stand_in",
+            "django_slow_bot_visitors.celery_stand_in",
             "-c",
             str(ini),
             "--rootdir",
@@ -153,7 +153,7 @@ SUITES = (
     Suite(
         "django-waf with django-slow-bot-visitors, as a site uses it",
         WAF,
-        "slow_bot_visitors_settings",
+        "django_slow_bot_visitors_settings",
         parallel=True,
     ),
 )

@@ -4,7 +4,7 @@ import pytest
 from django.core.cache import cache
 from django_redis import get_redis_connection
 
-from slow_bot_visitors import robots
+from django_slow_bot_visitors import robots
 
 # the start of an hour, so of every window: a window that ends during a test changes no count
 CLOCK = 3600 * 500_000.0
@@ -13,7 +13,7 @@ CLOCK = 3600 * 500_000.0
 @pytest.fixture(autouse=True)
 def clock(monkeypatch):
     """The counters see a time that stands still; tests that need another pass ``now``."""
-    from slow_bot_visitors import counter
+    from django_slow_bot_visitors import counter
 
     monkeypatch.setattr(counter, "time", types.SimpleNamespace(time=lambda: CLOCK))
 

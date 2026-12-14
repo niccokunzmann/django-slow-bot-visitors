@@ -4,8 +4,8 @@ import pytest
 from django.contrib.auth.models import AnonymousUser, User
 from django.test import RequestFactory
 
-from slow_bot_visitors.action_limit import ActionLimit
-from slow_bot_visitors.errors import LimitReached
+from django_slow_bot_visitors.action_limit import ActionLimit
+from django_slow_bot_visitors.errors import LimitReached
 
 pytestmark = pytest.mark.django_db
 

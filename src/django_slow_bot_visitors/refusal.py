@@ -14,7 +14,7 @@ class Refusal:
     Attributes:
         kind: ``crawler`` (403: robots.txt forbids the path to the agent), ``blocked`` (403: a
             rule of django-waf), ``limit`` (429: a rule of requests, also django-waf's limits) or
-            ``action`` (429: an :class:`~slow_bot_visitors.action_limit.ActionLimit`).
+            ``action`` (429: an :class:`~django_slow_bot_visitors.action_limit.ActionLimit`).
         name: The rule or the action, such as ``pages-minute``; "" for a crawler.
         retry_after: The seconds until it is allowed again; 0 for a crawler.
         address: The counted address; "" when none was counted, such as for ``shared`` rules.

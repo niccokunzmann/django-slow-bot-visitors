@@ -9,7 +9,7 @@ configures it with the setting `SLOW_BOT_VISITORS` and pins a version (a tag of 
 
 What protects a site:
 
-- **django-waf** (`slow_bot_visitors.waf_middleware.WafMiddleware`): rules for addresses,
+- **django-waf** (`django_slow_bot_visitors.waf_middleware.WafMiddleware`): rules for addresses,
   networks and agents, scores of suspicious requests, the detection of crawlers in the
   background, and a challenge in JavaScript for pages that people see. The middleware of this
   package replaces that of django-waf: it never challenges `CHALLENGE_EXEMPT_PATHS` (JSON,
@@ -26,9 +26,9 @@ What protects a site:
   repository; raises `LimitReached`.
 - **The page of the challenge** replaces django-waf's: translated (English, German, Spanish),
   its script a static file (no inline JavaScript, for a strict Content-Security-Policy), and a
-  link to sign in for browsers without JavaScript. `slow_bot_visitors` comes before
+  link to sign in for browsers without JavaScript. `django_slow_bot_visitors` comes before
   `django_waf` in `INSTALLED_APPS` for it (`manage.py check` says so).
-- **`Schedule`** (`manage.py slow_bot_visitors_tasks`): the regular tasks of django-waf
+- **`Schedule`** (`manage.py django_slow_bot_visitors_tasks`): the regular tasks of django-waf
   (detection, expiry, pruning of the logs), without Celery.
 
 Signed-in people, the paths of `EXEMPT_PATHS` and private addresses (for rules per address) are
@@ -37,20 +37,26 @@ never counted. Counts live in Redis, in windows of the rate; addresses are kept 
 ## Install
 
 ```sh
-uv add "django-slow-bot-visitors @ https://github.com/niccokunzmann/django-slow-bot-visitors/releases/download/v0.3.0/django_slow_bot_visitors-0.3.0-py3-none-any.whl"
+uv add django-slow-bot-visitors
 ```
 
-Each tag `v1.2.3` has a release on GitHub with the wheel, which sites pin by its address (uv keeps
-its hash). Not from git: this repository uses SHA-256, which uv cannot fetch.
+From [PyPI](https://pypi.org/project/django-slow-bot-visitors/). After the tests of a tag `v1.2.3`
+pass, the workflow `publish` puts it on PyPI (trusted publishing, the environment `PyPI`), then
+makes its release on GitHub with the same wheel and source. Not from git: this repository uses
+SHA-256, which uv cannot fetch.
 
 ```python
-INSTALLED_APPS = [..., "slow_bot_visitors", "django_waf"]  # this one first: its challenge page
+INSTALLED_APPS = [
+    ...,
+    "django_slow_bot_visitors",
+    "django_waf",
+]  # this one first: its challenge page
 MIDDLEWARE = [
     ...,
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "slow_bot_visitors.waf_middleware.WafMiddleware",  # in place of django-waf's, after auth
-    "slow_bot_visitors.crawler_guard.CrawlerGuard",
-    "slow_bot_visitors.visitor_guard.VisitorGuard",
+    "django_slow_bot_visitors.waf_middleware.WafMiddleware",  # in place of django-waf's, after auth
+    "django_slow_bot_visitors.crawler_guard.CrawlerGuard",
+    "django_slow_bot_visitors.visitor_guard.VisitorGuard",
     ...,
 ]
 CACHES = {
@@ -58,8 +64,8 @@ CACHES = {
 }
 DJANGO_WAF_TRUSTED_PROXIES = ["127.0.0.0/8"]  # nginx of the container; Caddy, ... too
 DJANGO_WAF_FEED_ENABLED = False  # no list of addresses from other sites
-DJANGO_WAF_BLOCK_RESPONSE_HANDLER = "slow_bot_visitors.waf_handlers.blocked"
-DJANGO_WAF_THROTTLE_RESPONSE_HANDLER = "slow_bot_visitors.waf_handlers.throttled"
+DJANGO_WAF_BLOCK_RESPONSE_HANDLER = "django_slow_bot_visitors.waf_handlers.blocked"
+DJANGO_WAF_THROTTLE_RESPONSE_HANDLER = "django_slow_bot_visitors.waf_handlers.throttled"
 SLOW_BOT_VISITORS = {
     "EXEMPT_PATHS": [r"^/static/", r"^/accounts/", r"^/admin/", r"^/health/"],
     "RULES": [
@@ -74,7 +80,7 @@ SLOW_BOT_VISITORS = {
 ```
 
 and `path("waf/", include("django_waf.urls"))` for the challenge. Run
-`manage.py slow_bot_visitors_tasks` every few minutes (cron, or the site's worker calls
+`manage.py django_slow_bot_visitors_tasks` every few minutes (cron, or the site's worker calls
 `Schedule().run_due()`). `manage.py check` checks the setting and the order of the middlewares;
 django-waf checks its own.
 
@@ -92,7 +98,7 @@ django-waf checks its own.
 | `LINK_PREVIEW_AGENTS` | Slack, Discord, Mastodon, Bluesky, ... | crawlers that always pass |
 | `ROBOTS` | none | the site's robots.txt: a function's dotted path or a file; none: no crawler guard |
 | `SIGN_IN_URL` | `/accounts/login/` | linked from the page of a refusal, with `next=` |
-| `TEMPLATE` | `slow_bot_visitors/refused.html` | the page of a refusal: `refusal`, `sign_in_url` |
+| `TEMPLATE` | `django_slow_bot_visitors/refused.html` | the page of a refusal: `refusal`, `sign_in_url` |
 | `RESPOND` | none | dotted path of `respond(request, refusal)`: the site's own answer, such as its errors |
 | `CACHE` | `default` | the cache that counts; Redis, shared by the processes of the site |
 | `KEY_PREFIX` | `slow-bot-visitors` | start of the keys in the cache |
@@ -104,7 +110,7 @@ address, "" for shared rules), `rate` and `status` (403 or 429).
 ## The tests: also those of django-waf
 
 ```sh
-python -m slow_bot_visitors.testsuite   # needs django-slow-bot-visitors[test]
+python -m django_slow_bot_visitors.testsuite   # needs django-slow-bot-visitors[test]
 ```
 
 runs three suites at the same time, each in its own process, those of django-waf with

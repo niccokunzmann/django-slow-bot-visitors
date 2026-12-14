@@ -7,7 +7,7 @@ page of the challenge replaces django-waf's.
 from tests.settings import *  # noqa: F403
 
 MIDDLEWARE = [
-    "slow_bot_visitors.waf_middleware.WafMiddleware"
+    "django_slow_bot_visitors.waf_middleware.WafMiddleware"
     if name == "django_waf.middleware.WafMiddleware"
     else name
     for name in MIDDLEWARE  # noqa: F405
@@ -15,5 +15,5 @@ MIDDLEWARE = [
 INSTALLED_APPS = [
     app
     for name in INSTALLED_APPS  # noqa: F405
-    for app in (("slow_bot_visitors", name) if name == "django_waf" else (name,))
+    for app in (("django_slow_bot_visitors", name) if name == "django_waf" else (name,))
 ]

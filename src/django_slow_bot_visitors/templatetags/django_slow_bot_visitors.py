@@ -1,10 +1,10 @@
-"""``{% load slow_bot_visitors %}``: the tags of the pages of the package."""
+"""``{% load django_slow_bot_visitors %}``: the tags of the pages of the package."""
 
 from urllib.parse import urlencode
 
 from django import template
 
-from slow_bot_visitors.config import Config
+from django_slow_bot_visitors.config import Config
 
 register = template.Library()
 

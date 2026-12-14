@@ -1,5 +1,6 @@
 # The checks of every change: lint, the tests of this package and of django-waf (three suites,
-# python -m slow_bot_visitors.testsuite), and the tests from the wheel, as sites run them.
+# python -m django_slow_bot_visitors.testsuite), and the tests from the wheel, as sites run them.
+# After they pass for a tag v1.2.3, the workflow publish releases it.
 name: tests
 
 on:
@@ -43,7 +44,7 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           enable-cache: false
-      - run: uv run --with "celery>=5.3,<6" python -m slow_bot_visitors.testsuite
+      - run: uv run --with "celery>=5.3,<6" python -m django_slow_bot_visitors.testsuite
 
   wheel:
     name: The tests from the wheel
@@ -63,31 +64,4 @@ jobs:
       # as in a site: its virtual environment inside it, its manage.py and its own package tests
       - run: mkdir -p /tmp/site/tests && touch /tmp/site/manage.py /tmp/site/tests/__init__.py
       - run: uv venv /tmp/site/.venv && VIRTUAL_ENV=/tmp/site/.venv uv pip install "$(ls dist/*.whl)[test]"
-      - run: cd /tmp/site && .venv/bin/python -m slow_bot_visitors.testsuite
-
-  # a tag v1.2.3: the release with the wheel and the source, which sites pin by their address
-  # (uv cannot install from a repository of git with SHA-256)
-  release:
-    name: Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, celery, wheel]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      # actions/checkout cannot fetch from a repository of git with SHA-256
-      - name: Checkout
-        run: |
-          git init -q --object-format=sha256 .
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
-          git fetch -q --depth 1 origin "$GITHUB_SHA"
-          git checkout -q FETCH_HEAD
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
-        with:
-          enable-cache: false
-      - run: uv build
-      - run: >-
-          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME"
-          --notes "Install: django-slow-bot-visitors @ https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/django_slow_bot_visitors-${GITHUB_REF_NAME#v}-py3-none-any.whl"
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: cd /tmp/site && .venv/bin/python -m django_slow_bot_visitors.testsuite

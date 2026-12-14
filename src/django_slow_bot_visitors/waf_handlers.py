@@ -17,8 +17,8 @@ from .refusal_page import RefusalPage
 if TYPE_CHECKING:
     from django.http import HttpRequest, HttpResponse
 
-BLOCK_HANDLER = "slow_bot_visitors.waf_handlers.blocked"
-THROTTLE_HANDLER = "slow_bot_visitors.waf_handlers.throttled"
+BLOCK_HANDLER = "django_slow_bot_visitors.waf_handlers.blocked"
+THROTTLE_HANDLER = "django_slow_bot_visitors.waf_handlers.throttled"
 
 
 def blocked(request: HttpRequest, result: object) -> HttpResponse:

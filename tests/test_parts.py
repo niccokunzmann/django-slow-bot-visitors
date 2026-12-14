@@ -3,10 +3,10 @@
 import pytest
 from django.core.checks import run_checks
 
-from slow_bot_visitors.config import Config
-from slow_bot_visitors.counter import WindowCounter
-from slow_bot_visitors.rate import Rate
-from slow_bot_visitors.robots import RobotsRules
+from django_slow_bot_visitors.config import Config
+from django_slow_bot_visitors.counter import WindowCounter
+from django_slow_bot_visitors.rate import Rate
+from django_slow_bot_visitors.robots import RobotsRules
 
 
 @pytest.mark.parametrize("text", ["", "60", "60/x", "a/m", "-1/m"])
@@ -64,16 +64,19 @@ def test_the_settings_of_the_tests_pass_the_checks():
 
 def test_the_checks_find_a_wrong_setting(settings):
     settings.SLOW_BOT_VISITORS = {"RULES": [{"name": "a"}]}
-    assert [e.id for e in run_checks()] == ["slow_bot_visitors.E001"]
+    assert [e.id for e in run_checks()] == ["django_slow_bot_visitors.E001"]
     settings.SLOW_BOT_VISITORS = {"ROBOTS": "/no/such/robots.txt", "RESPOND": "no.such.respond"}
-    assert [e.id for e in run_checks()] == ["slow_bot_visitors.E002", "slow_bot_visitors.E003"]
+    assert [e.id for e in run_checks()] == [
+        "django_slow_bot_visitors.E002",
+        "django_slow_bot_visitors.E003",
+    ]
 
 
 def test_the_checks_find_the_guards_before_the_sign_in(settings):
     settings.MIDDLEWARE = [
-        "slow_bot_visitors.visitor_guard.VisitorGuard",
+        "django_slow_bot_visitors.visitor_guard.VisitorGuard",
         "django.contrib.sessions.middleware.SessionMiddleware",
         "django.contrib.auth.middleware.AuthenticationMiddleware",
     ]
-    ours = [e.id for e in run_checks() if e.id.startswith("slow_bot_visitors.")]
-    assert ours == ["slow_bot_visitors.E004"]
+    ours = [e.id for e in run_checks() if e.id.startswith("django_slow_bot_visitors.")]
+    assert ours == ["django_slow_bot_visitors.E004"]

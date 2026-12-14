@@ -52,7 +52,7 @@ class Config:
             sign in, so that a visitor who is refused can sign in.
         challenge_exempt_paths: ``CHALLENGE_EXEMPT_PATHS``: patterns of paths for programs, such
             as JSON, that django-waf never challenges with JavaScript
-            (:class:`~slow_bot_visitors.waf_middleware.WafMiddleware`): the rules limit them.
+            (:class:`~django_slow_bot_visitors.waf_middleware.WafMiddleware`): the rules limit them.
         signed_in_pass: ``SIGNED_IN_PASS``: people who are signed in pass django-waf too, not
             only its staff.
         rules: ``RULES``: the limits, each a dict of :meth:`Rule.of`.
@@ -63,7 +63,7 @@ class Config:
             arguments that returns its text, or the path of its file; None: no crawler guard.
         sign_in_url: ``SIGN_IN_URL``: the page of signing in; the page of a refusal links it.
         template: ``TEMPLATE``: the template of the page of a refusal (403 or 429), with
-            ``refusal`` (:class:`~slow_bot_visitors.refusal.Refusal`) and ``sign_in_url``.
+            ``refusal`` (:class:`~django_slow_bot_visitors.refusal.Refusal`) and ``sign_in_url``.
         respond: ``RESPOND``: the dotted path of a function ``(request, refusal)`` that answers
             a refusal, such as with the site's own errors; the page of ``TEMPLATE`` without it.
         cache: ``CACHE``: the cache of Django that counts.
@@ -84,7 +84,7 @@ class Config:
     link_preview_agents: re.Pattern = re.compile(LINK_PREVIEW_AGENTS, re.IGNORECASE)
     robots: str | None = None
     sign_in_url: str = "/accounts/login/"
-    template: str = "slow_bot_visitors/refused.html"
+    template: str = "django_slow_bot_visitors/refused.html"
     respond: str = ""
     cache: str = "default"
     key_prefix: str = "slow-bot-visitors"

@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-import slow_bot_visitors
+import django_slow_bot_visitors
 
 # the installed package: in the repository or in the wheel
-PACKAGE = Path(slow_bot_visitors.__file__).parent
+PACKAGE = Path(django_slow_bot_visitors.__file__).parent
 
 
 def texts() -> set[str]:

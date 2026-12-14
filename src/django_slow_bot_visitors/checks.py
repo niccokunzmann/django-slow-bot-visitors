@@ -12,10 +12,10 @@ from .config import Config
 
 AUTH = "django.contrib.auth.middleware.AuthenticationMiddleware"
 GUARDS = (
-    "slow_bot_visitors.crawler_guard.CrawlerGuard",
-    "slow_bot_visitors.visitor_guard.VisitorGuard",
+    "django_slow_bot_visitors.crawler_guard.CrawlerGuard",
+    "django_slow_bot_visitors.visitor_guard.VisitorGuard",
 )
-WAF = "slow_bot_visitors.waf_middleware.WafMiddleware"
+WAF = "django_slow_bot_visitors.waf_middleware.WafMiddleware"
 
 
 @register()
@@ -31,20 +31,20 @@ def check_setting(**kwargs: object) -> list[Error]:
     try:
         config = Config.of(getattr(settings, "SLOW_BOT_VISITORS", {}))
     except (ValueError, TypeError, KeyError) as error:
-        return [Error(f"SLOW_BOT_VISITORS: {error}", id="slow_bot_visitors.E001")]
+        return [Error(f"SLOW_BOT_VISITORS: {error}", id="django_slow_bot_visitors.E001")]
     errors = []
     if config.robots and not found(config.robots):
         errors.append(
             Error(
                 f"SLOW_BOT_VISITORS: ROBOTS {config.robots!r} is no file nor function",
-                id="slow_bot_visitors.E002",
+                id="django_slow_bot_visitors.E002",
             )
         )
     if config.respond and not found(config.respond):
         errors.append(
             Error(
                 f"SLOW_BOT_VISITORS: RESPOND {config.respond!r} is no function",
-                id="slow_bot_visitors.E003",
+                id="django_slow_bot_visitors.E003",
             )
         )
     return errors
@@ -74,7 +74,7 @@ def check_middleware(**kwargs: object) -> list[Error]:
         if guard in middleware and (
             AUTH not in middleware or middleware.index(guard) < middleware.index(AUTH)
         ):
-            errors.append(Error(f"{guard} comes after {AUTH}", id="slow_bot_visitors.E004"))
+            errors.append(Error(f"{guard} comes after {AUTH}", id="django_slow_bot_visitors.E004"))
     return errors
 
 
@@ -91,14 +91,14 @@ def check_apps(**kwargs: object) -> list[Error]:
     apps = [app.split(".apps.")[0] for app in getattr(settings, "INSTALLED_APPS", [])]
     if (
         "django_waf" in apps
-        and "slow_bot_visitors" in apps
-        and apps.index("slow_bot_visitors") > apps.index("django_waf")
+        and "django_slow_bot_visitors" in apps
+        and apps.index("django_slow_bot_visitors") > apps.index("django_waf")
     ):
         return [
             Error(
-                "slow_bot_visitors comes before django_waf in INSTALLED_APPS: its page of the "
-                "challenge is translated and works without inline JavaScript",
-                id="slow_bot_visitors.E005",
+                "django_slow_bot_visitors comes before django_waf in INSTALLED_APPS: its page of "
+                "the challenge is translated and works without inline JavaScript",
+                id="django_slow_bot_visitors.E005",
             )
         ]
     return []

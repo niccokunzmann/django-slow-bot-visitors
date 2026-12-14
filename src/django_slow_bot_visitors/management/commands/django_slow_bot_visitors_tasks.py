@@ -1,9 +1,9 @@
-"""``manage.py slow_bot_visitors_tasks``: run the regular work of django-waf that is due."""
+"""``manage.py django_slow_bot_visitors_tasks``: run the regular work of django-waf that is due."""
 
 from django.core.management.base import BaseCommand
 
-from slow_bot_visitors.config import Config
-from slow_bot_visitors.schedule import Schedule
+from django_slow_bot_visitors.config import Config
+from django_slow_bot_visitors.schedule import Schedule
 
 
 class Command(BaseCommand):

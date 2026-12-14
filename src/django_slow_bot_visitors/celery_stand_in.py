@@ -1,8 +1,9 @@
 """A plugin of pytest: without Celery, the tests of django-waf use its stand-in.
 
-``python -m slow_bot_visitors.testsuite`` loads it (``-p slow_bot_visitors.celery_stand_in``), so
-that the tasks of django-waf are tested as a site without Celery runs them. The tests of the
-schedule of Celery Beat are skipped then: they need Celery itself, which such a site does not use.
+``python -m django_slow_bot_visitors.testsuite`` loads it
+(``-p django_slow_bot_visitors.celery_stand_in``), so that the tasks of django-waf are tested as
+a site without Celery runs them. The tests of the schedule of Celery Beat are skipped then: they
+need Celery itself, which such a site does not use.
 """
 
 from __future__ import annotations

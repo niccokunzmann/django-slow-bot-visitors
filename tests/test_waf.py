@@ -10,9 +10,9 @@ from django.core.management import call_command
 from django_waf.enums import RuleAction, RuleType
 from django_waf.testing.factories import BlockRuleFactory
 
-from slow_bot_visitors.config import Config
-from slow_bot_visitors.schedule import TASKS, Schedule
-from slow_bot_visitors.task_functions import waf_tasks
+from django_slow_bot_visitors.config import Config
+from django_slow_bot_visitors.schedule import TASKS, Schedule
+from django_slow_bot_visitors.task_functions import waf_tasks
 
 from .conftest import visit
 
@@ -89,9 +89,9 @@ def test_a_failing_task_runs_again_and_the_others_run(monkeypatch):
 
 
 def test_the_command_runs_what_is_due(capsys):
-    call_command("slow_bot_visitors_tasks")
+    call_command("django_slow_bot_visitors_tasks")
     assert "detect_anomalies" in capsys.readouterr().out
-    call_command("slow_bot_visitors_tasks")
+    call_command("django_slow_bot_visitors_tasks")
     assert "nothing due" in capsys.readouterr().out
 
 
@@ -111,8 +111,8 @@ import django
 django.setup()
 from django.core.management import call_command
 call_command("migrate", verbosity=0)
-from slow_bot_visitors.schedule import TASKS, Schedule
-from slow_bot_visitors.task_functions import waf_tasks
+from django_slow_bot_visitors.schedule import TASKS, Schedule
+from django_slow_bot_visitors.task_functions import waf_tasks
 assert Schedule().run_due(now=1_000_000) == [name for name, _ in TASKS], "not every task ran"
 assert not hasattr(sys.modules["celery"], "Celery"), "the real Celery"
 print("ok")
@@ -150,11 +150,11 @@ def test_the_challenge_has_no_inline_javascript(client):
     content = page.content.decode()
     scripts = re.findall(r"<script[^>]*>(.*?)</script>", content, flags=re.S)
     assert scripts == [""]
-    assert 'src="/static/slow_bot_visitors/challenge.js"' in content
+    assert 'src="/static/django_slow_bot_visitors/challenge.js"' in content
 
 
 def test_the_answer_of_the_script_lets_the_visitor_through(client):
-    """What static/slow_bot_visitors/challenge.js sends, as django-waf expects it."""
+    """What static/django_slow_bot_visitors/challenge.js sends, as django-waf expects it."""
     _, page = challenge_page(client)
     content = page.content.decode()
     data = dict(re.findall(r'data-(token|difficulty|next|post)="([^"]*)"', content))
@@ -182,9 +182,12 @@ def test_the_answer_of_the_script_lets_the_visitor_through(client):
 def test_the_script_sends_what_the_test_sends():
     from pathlib import Path
 
-    import slow_bot_visitors
+    import django_slow_bot_visitors
 
-    script = Path(slow_bot_visitors.__file__).parent / "static/slow_bot_visitors/challenge.js"
+    script = (
+        Path(django_slow_bot_visitors.__file__).parent
+        / "static/django_slow_bot_visitors/challenge.js"
+    )
     script = script.read_text()
     assert "JSON.stringify({ token: token, nonce: solution, next: page.dataset.next })" in script
     assert "sha256(token + nonce.toString())" in script
@@ -194,9 +197,9 @@ def test_the_checks_find_this_app_after_django_waf(settings):
     from django.core.checks import run_checks
 
     settings.INSTALLED_APPS = [
-        app for app in settings.INSTALLED_APPS if app != "slow_bot_visitors"
-    ] + ["slow_bot_visitors"]
-    assert "slow_bot_visitors.E005" in [e.id for e in run_checks()]
+        app for app in settings.INSTALLED_APPS if app != "django_slow_bot_visitors"
+    ] + ["django_slow_bot_visitors"]
+    assert "django_slow_bot_visitors.E005" in [e.id for e in run_checks()]
 
 
 def test_people_who_are_signed_in_pass_django_waf(client, django_user_model):
@@ -218,8 +221,8 @@ def test_the_checks_find_the_middleware_of_django_waf_before_the_sign_in(setting
     from django.core.checks import run_checks
 
     settings.MIDDLEWARE = [
-        "slow_bot_visitors.waf_middleware.WafMiddleware",
+        "django_slow_bot_visitors.waf_middleware.WafMiddleware",
         "django.contrib.sessions.middleware.SessionMiddleware",
         "django.contrib.auth.middleware.AuthenticationMiddleware",
     ]
-    assert "slow_bot_visitors.E004" in [e.id for e in run_checks()]
+    assert "django_slow_bot_visitors.E004" in [e.id for e in run_checks()]

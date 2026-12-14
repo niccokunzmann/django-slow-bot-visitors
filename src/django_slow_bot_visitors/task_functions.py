@@ -2,8 +2,8 @@
 
 django-waf decorates its tasks with Celery's ``shared_task`` and imports Celery in its settings
 whenever it is installed: about 8 MB more in each process of a site. Without Celery, the
-:class:`~slow_bot_visitors.schedule.Schedule` calls the tasks as functions through a stand-in of
-``celery`` that only has ``shared_task``; django-waf then sees no Celery anywhere else.
+:class:`~django_slow_bot_visitors.schedule.Schedule` calls the tasks as functions through a
+stand-in of ``celery`` that only has ``shared_task``; django-waf then sees no Celery anywhere else.
 """
 
 from __future__ import annotations

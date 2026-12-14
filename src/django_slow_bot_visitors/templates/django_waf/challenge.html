@@ -1,4 +1,4 @@
-{% load i18n static slow_bot_visitors %}{% get_current_language as language %}<!DOCTYPE html>
+{% load i18n static django_slow_bot_visitors %}{% get_current_language as language %}<!DOCTYPE html>
 {% comment %}
 The challenge of django-waf, in place of its own page: translated, its script a static file (no
 inline JavaScript), and a way on without JavaScript: people who are signed in are never asked.
@@ -11,8 +11,8 @@ The context is that of django-waf: token, difficulty, next_url and post_url.
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>{% translate "A moment, please" %}</title>
-  <link rel="stylesheet" href="{% static 'slow_bot_visitors/challenge.css' %}">
-  <script src="{% static 'slow_bot_visitors/challenge.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'django_slow_bot_visitors/challenge.css' %}">
+  <script src="{% static 'django_slow_bot_visitors/challenge.js' %}" defer></script>
 </head>
 <body>
   <main id="challenge"

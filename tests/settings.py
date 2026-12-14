@@ -12,17 +12,17 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.admin",
     "django.contrib.messages",
-    "slow_bot_visitors",  # before django_waf: its page of the challenge
+    "django_slow_bot_visitors",  # before django_waf: its page of the challenge
     "django_waf",
 ]
 MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "slow_bot_visitors.waf_middleware.WafMiddleware",  # after: who signed in passes
+    "django_slow_bot_visitors.waf_middleware.WafMiddleware",  # after: who signed in passes
     "django.contrib.messages.middleware.MessageMiddleware",
-    "slow_bot_visitors.crawler_guard.CrawlerGuard",
-    "slow_bot_visitors.visitor_guard.VisitorGuard",
+    "django_slow_bot_visitors.crawler_guard.CrawlerGuard",
+    "django_slow_bot_visitors.visitor_guard.VisitorGuard",
 ]
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 # Redis, as django-waf needs it; fakeredis in the tests: no server, no network
@@ -52,8 +52,8 @@ USE_I18N = True
 DJANGO_WAF_TRUSTED_PROXIES = ["127.0.0.0/8"]
 DJANGO_WAF_FEED_ENABLED = False
 DJANGO_WAF_SIGNING_KEY = "tests"
-DJANGO_WAF_BLOCK_RESPONSE_HANDLER = "slow_bot_visitors.waf_handlers.blocked"
-DJANGO_WAF_THROTTLE_RESPONSE_HANDLER = "slow_bot_visitors.waf_handlers.throttled"
+DJANGO_WAF_BLOCK_RESPONSE_HANDLER = "django_slow_bot_visitors.waf_handlers.blocked"
+DJANGO_WAF_THROTTLE_RESPONSE_HANDLER = "django_slow_bot_visitors.waf_handlers.throttled"
 LOGGING = {
     "version": 1,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
