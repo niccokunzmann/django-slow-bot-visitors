@@ -1,6 +1,6 @@
 [project]
 name = "django-slow-bot-visitors"
-version = "0.4.0"
+version = "0.4.1"
 description = "Less traffic of bots for Django sites: crawlers that ignore robots.txt and limits for visitors who are not signed in"
 readme = "README.md"
 license = "AGPL-3.0-or-later"

@@ -41,7 +41,7 @@ uv add django-slow-bot-visitors
 ```
 
 From [PyPI](https://pypi.org/project/django-slow-bot-visitors/). After the tests of a tag `v1.2.3`
-pass, the workflow `publish` puts it on PyPI (trusted publishing, the environment `PyPI`), then
+pass, the workflow `tests` puts it on PyPI (trusted publishing, the environment `PyPI`), then
 makes its release on GitHub with the same wheel and source. Not from git: this repository uses
 SHA-256, which uv cannot fetch.
 

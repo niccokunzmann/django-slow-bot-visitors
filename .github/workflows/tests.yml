@@ -1,6 +1,7 @@
 # The checks of every change: lint, the tests of this package and of django-waf (three suites,
 # python -m django_slow_bot_visitors.testsuite), and the tests from the wheel, as sites run them.
-# After they pass for a tag v1.2.3, the workflow publish releases it.
+# After they pass for a tag v1.2.3: first on PyPI (trusted publishing, the environment PyPI),
+# then the release on GitHub with the same wheel and source.
 name: tests
 
 on:
@@ -65,3 +66,55 @@ jobs:
       - run: mkdir -p /tmp/site/tests && touch /tmp/site/manage.py /tmp/site/tests/__init__.py
       - run: uv venv /tmp/site/.venv && VIRTUAL_ENV=/tmp/site/.venv uv pip install "$(ls dist/*.whl)[test]"
       - run: cd /tmp/site && .venv/bin/python -m django_slow_bot_visitors.testsuite
+
+  # a tag v1.2.3, after the tests: first on PyPI, by trusted publishing (no token)
+  pypi:
+    name: Publish on PyPI
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, celery, wheel]
+    runs-on: ubuntu-24.04
+    environment:
+      name: PyPI
+      url: https://pypi.org/project/django-slow-bot-visitors/
+    permissions:
+      contents: read
+      id-token: write # the trusted publishing of PyPI
+    steps:
+      # actions/checkout cannot fetch from a repository of git with SHA-256
+      - name: Checkout
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: false
+      - name: The version of the package is that of the tag
+        run: test "$(uv version --short)" = "${GITHUB_REF_NAME#v}"
+      - run: uv build
+      - run: uv publish --trusted-publishing always dist/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+
+  # then the release on GitHub, with the files that went to PyPI
+  release:
+    name: Release on GitHub
+    needs: pypi
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - run: >-
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY"
+          --title "$GITHUB_REF_NAME"
+          --notes "Install: uv add django-slow-bot-visitors==${GITHUB_REF_NAME#v}
+          (https://pypi.org/project/django-slow-bot-visitors/${GITHUB_REF_NAME#v}/)"
+        env:
+          GH_TOKEN: ${{ github.token }}

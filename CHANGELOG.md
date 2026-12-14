@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (2026-12-14)
+
+- The first release on PyPI: the workflow `tests` publishes a tag there after its tests pass,
+  then makes its release on GitHub. 0.4.0 has no release: PyPI expected the workflow `tests`.
+
 ## 0.4.0 (2026-12-14)
 
 - The package of Python is `django_slow_bot_visitors`, as the repository and the distribution
@@ -9,9 +14,6 @@
   the checks `django_slow_bot_visitors.E001`, ... and the tests
   `python -m django_slow_bot_visitors.testsuite` are renamed with it. The setting
   `SLOW_BOT_VISITORS` and the keys in Redis stay.
-- Published on PyPI: `uv add django-slow-bot-visitors`. After the tests of a tag pass, the workflow
-  `publish` puts it on PyPI by trusted publishing, then makes its release on GitHub with the same
-  files.
 
 ## 0.3.0 (2026-12-13)
 
