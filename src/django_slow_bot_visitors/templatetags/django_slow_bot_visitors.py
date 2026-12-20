@@ -21,3 +21,15 @@ def sign_in_url(next_url: str = "") -> str:
     """
     base = Config.current().sign_in_url
     return f"{base}?{urlencode({'next': next_url})}" if next_url else base
+
+
+@register.simple_tag
+def heavy_load() -> bool:
+    """Whether the site is under heavy load now (:class:`~django_slow_bot_visitors.load.Load`).
+
+    Returns:
+        True under heavy load; the puzzle then says so.
+    """
+    from django_slow_bot_visitors.load import Load
+
+    return Load().heavy()

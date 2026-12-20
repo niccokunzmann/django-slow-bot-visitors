@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (2026-12-20)
+
+- Heavy load: when a minute has `LOAD_SLOW_PER_MINUTE` answers that took `LOAD_SLOW_SECONDS`
+  or longer, every visitor who is not signed in solves the puzzle of django-waf first, for
+  `LOAD_HOLD_SECONDS`; the puzzle says that the site is under heavy load. Who solved it goes on
+  with the cookie of django-waf. Off by default. Against crawlers that use a new address for
+  every request, which no limit per address stops.
+
 ## 0.4.1 (2026-12-14)
 
 - The first release on PyPI: the workflow `tests` publishes a tag there after its tests pass,

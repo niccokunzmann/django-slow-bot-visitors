@@ -226,3 +226,78 @@ def test_the_checks_find_the_middleware_of_django_waf_before_the_sign_in(setting
         "django.contrib.auth.middleware.AuthenticationMiddleware",
     ]
     assert "django_slow_bot_visitors.E004" in [e.id for e in run_checks()]
+
+
+@pytest.fixture
+def heavy(settings):
+    """The site is under heavy load: one slow answer in a minute is enough."""
+    from django_slow_bot_visitors.load import Load
+
+    settings.SLOW_BOT_VISITORS = {**settings.SLOW_BOT_VISITORS, "LOAD_SLOW_PER_MINUTE": 1}
+    Load().record(60)
+    return Load()
+
+
+def test_without_load_nobody_is_held_up(client):
+    from django_slow_bot_visitors.load import Load
+
+    assert not Load().heavy(), "LOAD_SLOW_PER_MINUTE is 0 by default"
+    assert visit(client, "/projects/").status_code == 200
+
+
+def test_slow_answers_put_the_site_under_heavy_load(settings):
+    from django_slow_bot_visitors.load import Load
+
+    settings.SLOW_BOT_VISITORS = {
+        **settings.SLOW_BOT_VISITORS,
+        "LOAD_SLOW_PER_MINUTE": 3,
+        "LOAD_SLOW_SECONDS": 5,
+    }
+    load = Load()
+    for seconds in (1, 4.9, 5, 6):
+        load.record(seconds, now=600)
+    assert not load.heavy(now=600), "two slow answers"
+    load.record(10, now=600)
+    assert load.heavy(now=600)
+    assert load.heavy(now=900), "it lasts LOAD_HOLD_SECONDS"
+
+
+def test_under_heavy_load_every_visitor_solves_the_puzzle_first(client, heavy):
+    response = visit(client, "/projects/?page=2")
+    assert response.status_code == 302
+    assert response["Location"] == "/waf/challenge/?next=/projects/?page=2"
+    page = client.get(response["Location"], HTTP_X_FORWARDED_FOR="203.0.113.9")
+    assert "under heavy load" in page.content.decode()
+
+
+@pytest.mark.parametrize("path", ["/projects/x.json", "/robots.txt", "/accounts/login/"])
+def test_under_heavy_load_programs_and_the_sign_in_are_not_held_up(client, heavy, path):
+    assert visit(client, path).status_code != 302
+
+
+def test_under_heavy_load_people_who_are_signed_in_pass(client, heavy, django_user_model):
+    client.force_login(django_user_model.objects.create(username="ann"))
+    assert visit(client, "/projects/").status_code == 200
+
+
+def test_under_heavy_load_who_solved_the_puzzle_goes_on(client, heavy):
+    from django.http import HttpResponse
+    from django_waf.services.challenge_service import issue_pass_cookie
+
+    solved = HttpResponse()
+    issue_pass_cookie(solved, "token", ADDRESS)
+    client.cookies["waf_pass"] = solved.cookies["waf_pass"].value
+    assert visit(client, "/projects/", address=ADDRESS).status_code == 200
+    assert visit(client, "/projects/", address="203.0.113.10").status_code == 302, (
+        "the cookie belongs to its address"
+    )
+
+
+def test_under_heavy_load_forms_are_not_sent_to_the_puzzle(client, heavy):
+    response = client.post("/projects/", HTTP_X_FORWARDED_FOR="203.0.113.9")
+    assert response.status_code != 302
+
+
+def test_load_settings_below_0_are_refused():
+    with pytest.raises(ValueError, match="LOAD_HOLD_SECONDS"):
+        Config.of({"LOAD_HOLD_SECONDS": -1})

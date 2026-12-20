@@ -38,6 +38,9 @@ KEYS = (
     "RESPOND",
     "CACHE",
     "KEY_PREFIX",
+    "LOAD_SLOW_SECONDS",
+    "LOAD_SLOW_PER_MINUTE",
+    "LOAD_HOLD_SECONDS",
 )
 
 
@@ -68,6 +71,10 @@ class Config:
             a refusal, such as with the site's own errors; the page of ``TEMPLATE`` without it.
         cache: ``CACHE``: the cache of Django that counts.
         key_prefix: ``KEY_PREFIX``: the start of the keys in the cache.
+        load_slow_seconds: ``LOAD_SLOW_SECONDS``: an answer that takes so long is slow.
+        load_slow_per_minute: ``LOAD_SLOW_PER_MINUTE``: so many slow answers in a minute put
+            the site under heavy load (:class:`~django_slow_bot_visitors.load.Load`); 0 never.
+        load_hold_seconds: ``LOAD_HOLD_SECONDS``: how long the heavy load lasts after.
     """
 
     enabled: bool = True
@@ -88,6 +95,9 @@ class Config:
     respond: str = ""
     cache: str = "default"
     key_prefix: str = "slow-bot-visitors"
+    load_slow_seconds: float = 5.0
+    load_slow_per_minute: int = 0
+    load_hold_seconds: int = 600
 
     @classmethod
     def of(cls, data: dict) -> Config:
@@ -122,6 +132,16 @@ class Config:
         for key, name in simple.items():
             if key in data:
                 fields[name] = data[key]
+        for key, name, kind in (
+            ("LOAD_SLOW_SECONDS", "load_slow_seconds", float),
+            ("LOAD_SLOW_PER_MINUTE", "load_slow_per_minute", int),
+            ("LOAD_HOLD_SECONDS", "load_hold_seconds", int),
+        ):
+            if key in data:
+                value = kind(data[key])
+                if value < 0:
+                    raise ValueError(f"{key} of SLOW_BOT_VISITORS is below 0: {value}")
+                fields[name] = value
         if "PRIVATE_NETWORKS" in data:
             fields["private_networks"] = tuple(data["PRIVATE_NETWORKS"])
         if "EXEMPT_PATHS" in data:

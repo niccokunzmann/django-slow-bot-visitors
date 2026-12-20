@@ -26,6 +26,15 @@ The context is that of django-waf: token, difficulty, next_url and post_url.
         data-network="{% translate 'The connection failed. Please load the page again.' %}"
         data-unsupported="{% translate 'This browser cannot solve the puzzle. Please use another browser or sign in.' %}">
     <h1>{% translate "A moment, please" %}</h1>
+    {% heavy_load as heavy %}{% if heavy %}
+    <p class="heavy-load">
+      {% blocktranslate trimmed %}
+        This site is under heavy load at the moment. Everybody who is not signed in solves the
+        puzzle first; after that, you can go on as usual. People who are signed in are not
+        asked.
+      {% endblocktranslate %}
+    </p>
+    {% endif %}
     <p>
       {% blocktranslate trimmed %}
         Programs read this site faster than people can, which slows it down for everybody. So

@@ -66,3 +66,6 @@ msgid ""
 msgstr ""
 "El acertijo necesita JavaScript. Actívalo o inicia sesión: a quien ha "
 "iniciado sesión nunca se le pregunta."
+
+msgid "This site is under heavy load at the moment. Everybody who is not signed in solves the puzzle first; after that, you can go on as usual. People who are signed in are not asked."
+msgstr "Este sitio está muy cargado en este momento. Quien no ha iniciado sesión resuelve primero el acertijo; después puede seguir como siempre. A quien ha iniciado sesión no se le pregunta."

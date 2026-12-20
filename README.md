@@ -102,6 +102,16 @@ django-waf checks its own.
 | `RESPOND` | none | dotted path of `respond(request, refusal)`: the site's own answer, such as its errors |
 | `CACHE` | `default` | the cache that counts; Redis, shared by the processes of the site |
 | `KEY_PREFIX` | `slow-bot-visitors` | start of the keys in the cache |
+| `LOAD_SLOW_PER_MINUTE` | `0` | so many slow answers in a minute put the site under heavy load; `0` never |
+| `LOAD_SLOW_SECONDS` | `5` | an answer that takes so long is slow |
+| `LOAD_HOLD_SECONDS` | `600` | how long the heavy load lasts after |
+
+Under heavy load, every visitor who is not signed in solves the puzzle of django-waf first, on
+the pages for people (GET and HEAD, not the `CHALLENGE_EXEMPT_PATHS` and `EXEMPT_PATHS`); the
+puzzle says that the site is under heavy load. Who solved it has the cookie of django-waf for
+their address and goes on, as long as the rules and the crawler guard let them. Crawlers that
+use a new address for every request pass every limit per address, but not the puzzle. The
+answers are measured by `WafMiddleware` and counted in the `CACHE`, which all processes share.
 
 The address of a visitor is django-waf's (`DJANGO_WAF_TRUSTED_PROXIES`). A `Refusal` has `kind`
 (`crawler`, `limit`, `action`, `blocked`), `name`, `retry_after`, `address` (the counted
