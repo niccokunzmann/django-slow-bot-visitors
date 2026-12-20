@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 (2026-12-20)
+
+- The heavy load starts as soon as a minute has `LOAD_SLOW_PER_MINUTE` slow answers, not at
+  the next look at it, which could be in the next minute, which starts at 0 again.
+
 ## 0.5.0 (2026-12-20)
 
 - Heavy load: when a minute has `LOAD_SLOW_PER_MINUTE` answers that took `LOAD_SLOW_SECONDS`

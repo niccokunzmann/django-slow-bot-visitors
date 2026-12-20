@@ -64,7 +64,9 @@ class Load:
         key = self.minute_key(time.time() if now is None else now)
         try:
             self.cache.add(key, 0, 120)
-            self.cache.incr(key)
+            if self.cache.incr(key) >= self.config.load_slow_per_minute:
+                # at once, not at the next look: a new minute starts at 0 again
+                self.cache.set(f"{self.prefix}:heavy", 1, self.config.load_hold_seconds)
         except Exception:  # noqa: S110 (measuring never stops an answer)
             pass
 

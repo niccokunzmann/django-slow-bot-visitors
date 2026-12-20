@@ -301,3 +301,13 @@ def test_under_heavy_load_forms_are_not_sent_to_the_puzzle(client, heavy):
 def test_load_settings_below_0_are_refused():
     with pytest.raises(ValueError, match="LOAD_HOLD_SECONDS"):
         Config.of({"LOAD_HOLD_SECONDS": -1})
+
+
+def test_heavy_load_lasts_into_the_next_minute(settings):
+    from django_slow_bot_visitors.load import Load
+
+    settings.SLOW_BOT_VISITORS = {**settings.SLOW_BOT_VISITORS, "LOAD_SLOW_PER_MINUTE": 2}
+    load = Load()
+    load.record(10, now=59)
+    load.record(10, now=59.9)
+    assert load.heavy(now=60), "the new minute has no slow answers yet"
